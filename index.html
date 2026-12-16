@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Zero-Touch Banking – Çalışan Alanı</title>
+<meta name="claude:search" content="Interactive banking employee workspace prototype in Turkish for a design sprint. Employees review a commercial loan application, see customer documents, send simulated digital signature requests, route to an approver and approve with an audit trail. Smart notifications, KPI cards and an AI assistant panel. Blue enterprise dashboard look, similar to an internal bank CRM or loan origination system.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --eb:#001391; --sb:#85C8FF; --mid:#070E46;
+  --lime:#88E783; --mand:#FFB56B; --can:#FFE761; --ice:#8BE1E9; --pur:#9694FF;
+  --bg:#F7F8F8; --surface:#FFFFFF; --surface2:#F7F8F8; --line:#E2E6EA; --line2:#CAD1D8;
+  --text:#070E46; --muted:#46536D; --faint:#ADB8C2;
+  --primary:#001391; --primary-ink:#FFFFFF; --soft:#EAF4FF; --side:#001391;
+  --danger:#C8202E; --danger-soft:#FFE1E3; --ok-ink:#145A1F;
+  --shadow:0 1px 2px rgba(7,14,70,.06),0 8px 24px rgba(7,14,70,.06);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000519; --surface:#0A1133; --surface2:#0E1740; --line:#1C2756; --line2:#2C3A6E;
+    --text:#F7F8F8; --muted:#ADB8C2; --faint:#46536D;
+    --primary:#85C8FF; --primary-ink:#000519; --soft:#12205A; --side:#070E46;
+    --danger:#FF8A93; --danger-soft:#4A1220; --ok-ink:#88E783;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000519; --surface:#0A1133; --surface2:#0E1740; --line:#1C2756; --line2:#2C3A6E;
+  --text:#F7F8F8; --muted:#ADB8C2; --faint:#46536D;
+  --primary:#85C8FF; --primary-ink:#000519; --soft:#12205A; --side:#070E46;
+  --danger:#FF8A93; --danger-soft:#4A1220; --ok-ink:#88E783;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sb);outline-offset:2px}
+.serif{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s{width:15px;height:15px}
+
+/* shell */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{padding:0 10px 22px}
+.brand b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--sb)}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#C9DEFF;text-align:left;font-weight:500}
+.nav:hover{background:rgba(133,200,255,.1);color:#fff}
+.nav.on{background:rgba(133,200,255,.16);color:#fff;box-shadow:inset 3px 0 0 var(--sb)}
+.nav .cnt{margin-left:auto;background:var(--can);color:#070E46;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.side-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(133,200,255,.2);font-size:12px;color:#AFC8F0;display:flex;gap:8px;align-items:flex-start}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 24px;min-height:64px}
+.top h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:20px;margin:0;white-space:nowrap}
+.top .sp{flex:1}
+.gsearch{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;width:min(300px,30vw)}
+.gsearch input{border:0;background:transparent;outline:none;width:100%}
+.rolesel{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 10px;background:var(--surface2)}
+.rolesel select{border:0;background:transparent;font-weight:600;padding:5px 4px;outline:none;max-width:260px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sb);color:#070E46;flex:none}
+.av.ap{background:var(--pur)}
+.ibtn{white-space:nowrap;position:relative;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600}
+.ibtn:hover{border-color:var(--line2)}
+.ibtn.on{background:var(--soft);border-color:var(--primary)}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px;border:2px solid var(--surface)}
+.content{padding:22px 24px 40px;display:flex;flex-direction:column;gap:18px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px 20px;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--acc)}
+.kpi:hover{border-color:var(--line2)}
+.kpi.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.kpi .lbl{font-size:13px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.kpi .num{font-family:"Source Serif 4",Georgia,serif;font-size:38px;font-weight:600;line-height:1.1;margin-top:6px}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.kpi .num.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.12)}}
+
+/* workspace */
+.ws{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2,.panel-h h3{margin:0;font-size:15px;font-weight:700}
+.panel-h .sp{flex:1}
+.list-tools{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.fld{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 10px;height:36px;background:var(--surface2)}
+.fld input{border:0;background:transparent;outline:none;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select.sel{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);padding:0 8px;width:100%}
+.tlist{max-height:calc(100dvh - 380px);min-height:320px;overflow:auto}
+.titem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px 12px 18px;position:relative}
+.titem:hover{background:var(--surface2)}
+.titem.on{background:var(--soft)}
+.titem.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
+.titem .l1{display:flex;align-items:center;gap:8px;font-weight:600}
+.titem .l1 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titem .l2{font-size:12.5px;color:var(--muted);margin-top:2px}
+.titem .l3{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.due{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.due.hot{color:var(--danger);font-weight:600}
+.pdot{width:8px;height:8px;border-radius:50%;flex:none}
+.empty{padding:28px 18px;text-align:center;color:var(--muted)}
+.filterbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+
+/* chips & buttons */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#070E46;background:var(--bgc,#E2E6EA);white-space:nowrap;line-height:1.6}
+.chip.dk{color:#6A0F18}
+.btn{height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn.ok{background:var(--lime);color:#070E46;border-color:transparent}
+.btn.dan{color:var(--danger);border-color:var(--danger)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.link{border:0;background:none;color:var(--primary);font-weight:600;padding:0}
+
+/* detail */
+.dhead{background:var(--eb);color:#fff;border-radius:12px 12px 0 0;padding:18px 20px 16px}
+.dhead .t1{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dhead h2{margin:0;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:24px;line-height:1.2}
+.dhead .meta{color:#C9DEFF;font-size:13px;margin-top:3px}
+.dhead .amt{margin-left:auto;text-align:right}
+.dhead .amt b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:600}
+.dhead .amt span{font-size:12px;color:#C9DEFF}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:18px;position:relative}
+.step{position:relative;text-align:center;font-size:12px;color:#AFC8F0}
+.step::before{content:"";position:absolute;top:11px;left:-50%;right:50%;height:2px;background:rgba(133,200,255,.3)}
+.step:first-child::before{display:none}
+.step.done::before,.step.cur::before{background:var(--sb)}
+.step .dot{position:relative;z-index:1;margin:0 auto 6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(133,200,255,.45);background:var(--eb);font-weight:700;font-size:11px}
+.step.done .dot{background:var(--lime);border-color:var(--lime);color:#070E46}
+.step.cur .dot{background:var(--sb);border-color:#fff;color:#070E46;box-shadow:0 0 0 4px rgba(133,200,255,.28)}
+.step.rej .dot{background:#FF8A93;border-color:#FF8A93;color:#070E46}
+.step.done,.step.cur{color:#fff}
+.next{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+.next .tx{flex:1;min-width:220px}
+.next .tx b{display:block;font-size:14px}
+.next .tx span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:12px 12px 11px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.tab.on{color:var(--text);border-bottom-color:var(--primary)}
+.tab .n{font-size:11px;background:var(--danger-soft);color:var(--danger);border-radius:99px;padding:0 6px}
+.tbody{padding:18px 20px 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:500}
+.sec-t{font-size:14px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.note{font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:flex-start}
+.doc{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .ic{width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.doc .ic.miss{background:var(--danger-soft);color:var(--danger)}
+.doc .nm{flex:1;min-width:0}
+.doc .nm b{display:block;font-weight:600}
+.doc .nm span{font-size:12px;color:var(--muted)}
+.doc .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sim{border:1.5px dashed var(--line2);border-radius:10px;padding:12px 14px;margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface2)}
+.sim .tx{flex:1;min-width:200px;font-size:13px}
+.sim .tx b{display:block}
+.lock{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.appbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:18px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 22px;font-size:13.5px}
+.tl li::before{content:"";position:absolute;left:5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.tl li::after{content:"";position:absolute;left:8.5px;top:16px;bottom:0;width:1px;background:var(--line2)}
+.tl li:last-child::after{display:none}
+.tl .ts{font-size:12px;color:var(--muted)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary)}
+
+/* today panel */
+.task{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task .tx{flex:1;min-width:0}
+.task .tx b{display:block;font-weight:600}
+.task .tx span{font-size:12.5px;color:var(--muted)}
+
+/* tables */
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl.nw td{white-space:nowrap}.tbl .link{text-align:left}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--surface2)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.fchip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;display:inline-flex;gap:7px;align-items:center}
+.fchip .n{color:var(--muted);font-weight:500}
+.fchip.on{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.fchip.on .n{color:inherit;opacity:.8}
+
+/* drawers */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:45;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(7,14,70,.14);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@keyframes slin{from{transform:translateX(24px);opacity:0}}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .dh h3{margin:0;font-size:16px;flex:1}
+.drawer .db{flex:1;overflow:auto}
+.ntabs{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.notif{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:relative}
+.notif.unread{background:var(--soft)}
+.notif .bar{width:4px;border-radius:4px;flex:none;background:var(--acc)}
+.notif .bd{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0}
+.notif .bd b{display:block;font-weight:600}
+.notif .bd p{margin:3px 0 6px;font-size:13px;color:var(--muted)}
+.notif .ft{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.chat{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.msg{max-width:92%;font-size:13.5px;line-height:1.5}
+.msg.me{align-self:flex-end;background:var(--primary);color:var(--primary-ink);padding:9px 12px;border-radius:12px 12px 2px 12px}
+.msg.ai{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);padding:11px 13px;border-radius:12px 12px 12px 2px}
+.msg.ai ul{margin:6px 0 0;padding-left:18px}
+.msg.ai li{margin:3px 0}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line)}
+.qchip{border:1px solid var(--line2);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.qchip:hover{border-color:var(--primary);color:var(--primary)}
+.ainput{display:flex;gap:8px;padding:12px 18px 14px}
+.ainput input{flex:1;height:38px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;background:var(--surface2)}
+.guard{margin:0 18px;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:flex-start;padding:10px 0 0}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:3px;animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+
+/* demo popover */
+.demo{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:30;padding:14px}
+.demo h4{margin:0 0 4px;font-size:15px}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 10px}
+.prog i{display:block;height:100%;background:var(--lime)}
+.dstep{display:flex;gap:10px;align-items:center;padding:7px 4px;border-radius:8px;font-size:13px}
+.dstep.cur{background:var(--soft)}
+.dstep .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;color:var(--muted)}
+.dstep.ok .ck{background:var(--lime);border-color:var(--lime);color:#070E46}
+.dstep .tx{flex:1}
+.dstep.ok .tx{color:var(--muted);text-decoration:line-through}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(7,14,70,.5);display:grid;place-items:center;z-index:60;padding:16px}
+.mod{background:var(--surface);border-radius:14px;width:100%;max-width:560px;max-height:calc(100% - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,5,25,.3)}
+.mod.wide{max-width:720px}
+.mod .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mod .mh h3{margin:0;flex:1;font-size:17px}
+.mod .mb{padding:18px 20px}
+.mod .mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.opt.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.opt[disabled]{opacity:.5;cursor:not-allowed}
+.opt .tx{flex:1}
+.opt .tx span{display:block;font-size:12.5px;color:var(--muted)}
+textarea.ta{width:100%;min-height:90px;border:1px solid var(--line2);border-radius:8px;padding:10px;background:var(--surface2);resize:vertical}
+.paper{background:#fff;color:#070E46;border:1px solid #CAD1D8;border-radius:6px;padding:28px 30px;position:relative;overflow:hidden;font-size:13px}
+.paper .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:700;color:rgba(0,19,145,.06);transform:rotate(-24deg);pointer-events:none;white-space:nowrap}
+.paper h4{font-family:"Source Serif 4",Georgia,serif;font-size:20px;margin:6px 0 14px}
+.paper .ln{height:8px;border-radius:4px;background:#E2E6EA;margin:9px 0}
+.stamp{margin-top:20px;display:inline-flex;gap:10px;align-items:center;border:2px solid #1E7B32;color:#1E7B32;border-radius:8px;padding:8px 12px;font-weight:600;transform:rotate(-2deg)}
+.stamp.wait{border-color:#ADB8C2;color:#46536D;transform:none;border-style:dashed}
+
+/* toasts */
+.toasts{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:70}
+.toast{background:var(--mid);color:#fff;padding:11px 14px;border-radius:10px;display:flex;gap:9px;align-items:center;font-size:13.5px;box-shadow:0 10px 30px rgba(0,5,25,.25);max-width:380px}
+.toast svg{color:var(--lime)}
+@keyframes slup{from{transform:translateY(8px);opacity:0}}
+
+@media (min-width:1280px){.app.dr .main{margin-right:420px}.app.dr .gsearch,.app.dr .lbl-hide{display:none}.app.dr .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gsearch{display:none}}
+@media (max-width:1000px){.ws{grid-template-columns:1fr}.tlist{max-height:420px}.grid2{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto;gap:4px}
+  .brand{padding:0 12px 0 4px}.brand span,.side-foot{display:none}
+  .nav{width:auto;white-space:nowrap}
+  .top{padding:10px 14px;flex-wrap:wrap}
+  .top h1{font-size:17px;width:100%}
+  .content{padding:16px 14px 32px}
+  .kv{grid-template-columns:120px 1fr}
+  .dhead .amt{margin-left:0;text-align:left}
+  .steps .step{font-size:10.5px}
+  .lbl-hide{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+"use strict";
+
+/* ---------- icons ---------- */
+var IC={
+  grid:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  spark:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  file:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  okc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  xc:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  play:'<path d="m6 3 14 9-14 9z"/>',
+  usercheck:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m16 11 2 2 4-4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'
+};
+function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';}
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- reference data ---------- */
+var TODAY=new Date(2026,11,16);
+var USERS={
+  py:{name:'Mert Kaya',role:'Portföy Yöneticisi',ini:'MK'},
+  ap:{name:'Selin Aydın',role:'Kredi Onay Yetkilisi',ini:'SA'}
+};
+var APPROVERS=[
+  {name:'Selin Aydın',title:'Bölge Kredi Onay Yetkilisi',limit:10000000},
+  {name:'Kemal Er',title:'Şube Müdürü',limit:1000000}
+];
+var CUST={
+  c1:{name:'ABC Tekstil A.Ş.',vkn:'12******90',seg:'Ticari, KOBİ',sector:'Tekstil ve hazır giyim',branch:'Merter Ticari Şube',since:'2014',contact:'Ayşe Demir, Finans Müdürü',phone:'0212 *** ** 45',limit:6000000,risk:1350000,rating:'B+'},
+  c2:{name:'Deniz Lojistik Ltd. Şti.',vkn:'48******12',seg:'Ticari, KOBİ',sector:'Kara ve deniz lojistiği',branch:'Avcılar Ticari Şube',since:'2017',contact:'Onur Çelik, Genel Müdür',phone:'0212 *** ** 08',limit:2500000,risk:900000,rating:'B'},
+  c3:{name:'Mavi Gıda San. ve Tic. A.Ş.',vkn:'73******55',seg:'Kurumsal',sector:'Gıda üretimi',branch:'Gebze Ticari Şube',since:'2009',contact:'Elif Yalın, Dış Ticaret Müdürü',phone:'0262 *** ** 31',limit:15000000,risk:6200000,rating:'A-'},
+  c4:{name:'Yıldız Yazılım A.Ş.',vkn:'95******03',seg:'Ticari, KOBİ',sector:'Yazılım ve bilişim',branch:'Maslak Ticari Şube',since:'2021',contact:'Can Arslan, Kurucu Ortak',phone:'0212 *** ** 77',limit:800000,risk:120000,rating:'B+'},
+  c5:{name:'Ege Tarım Ürünleri Koop.',vkn:'31******40',seg:'Tarım',sector:'Tarımsal üretim',branch:'Manisa Şube',since:'2012',contact:'Hasan Kurt, Kooperatif Başkanı',phone:'0236 *** ** 19',limit:3000000,risk:2050000,rating:'B'},
+  c6:{name:'Kuzey İnşaat A.Ş.',vkn:'60******27',seg:'Kurumsal',sector:'İnşaat ve taahhüt',branch:'Ataşehir Ticari Şube',since:'2011',contact:'Derya Ak, Mali İşler Direktörü',phone:'0216 *** ** 62',limit:20000000,risk:11400000,rating:'A-'},
+  c7:{name:'Atlas Otomotiv Ltd. Şti.',vkn:'22******84',seg:'Ticari, KOBİ',sector:'Otomotiv yan sanayi',branch:'Bursa Ticari Şube',since:'2016',contact:'Murat Ilgaz, Ortak',phone:'0224 *** ** 50',limit:1500000,risk:430000,rating:'B'}
+};
+var STATUSES=['Belge Kontrolü','İmza Bekleniyor','İmza Talebi Gönderildi','İmzalandı','Onay Bekleniyor','Onaylandı','Reddedildi'];
+var SIG_ST=['İmza Bekleniyor','İmza Talebi Gönderildi','İmzalandı','Onay Bekleniyor','Onaylandı','Reddedildi'];
+var STC={'Belge Kontrolü':'#FFB56B','İmza Bekleniyor':'#FFE761','İmza Talebi Gönderildi':'#8BE1E9','İmzalandı':'#C7F3C1','Onay Bekleniyor':'#C3C2FF','Onaylandı':'#88E783','Reddedildi':'#FFC9CC'};
+var PRIO={'Acil':{c:'#E5484D',w:40},'Yüksek':{c:'#FFB56B',w:25},'Orta':{c:'#85C8FF',w:10},'Düşük':{c:'#ADB8C2',w:0}};
+var NT={acil:{l:'Acil',c:'#E5484D'},uyari:{l:'Uyarı',c:'#FFB56B'},bilgi:{l:'Bilgi',c:'#85C8FF'},tamam:{l:'Tamamlandı',c:'#88E783'}};
+var NORD={acil:0,uyari:1,bilgi:2,tamam:3};
+
+function seedTrx(){return [
+  {id:'TRX-24081',cust:'c1',type:'Ticari Kredi Başvurusu',amount:4500000,cur:'TRY',term:'36 ay',purpose:'İşletme sermayesi, hammadde alımı',created:'10.12.2026',due:'18.12.2026',prio:'Yüksek',status:'',approver:null,docs:[
+    {id:'d1',name:'Vergi Levhası 2026',st:'mevcut'},
+    {id:'d2',name:'Faaliyet Belgesi',st:'mevcut'},
+    {id:'d3',name:'2025 Bilanço ve Gelir Tablosu',st:'mevcut'},
+    {id:'d4',name:'İmza Sirküleri',st:'mevcut'},
+    {id:'d5',name:'Genel Kredi Sözleşmesi',st:'mevcut',sig:'İmza Bekleniyor'},
+    {id:'d6',name:'Kefalet Sözleşmesi',st:'mevcut',sig:'İmza Bekleniyor'}]},
+  {id:'TRX-24077',cust:'c2',type:'Kredi Kartı Limit Artışı',amount:750000,cur:'TRY',term:'Süresiz',purpose:'Akaryakıt ve yol giderleri',created:'12.12.2026',due:'17.12.2026',prio:'Yüksek',status:'',docs:[
+    {id:'d1',name:'Vergi Levhası 2026',st:'mevcut'},
+    {id:'d2',name:'Güncel Mali Tablo (3. çeyrek 2026)',st:'eksik'},
+    {id:'d3',name:'Limit Artış Talimatı',st:'mevcut',sig:'İmza Bekleniyor'}]},
+  {id:'TRX-24075',cust:'c3',type:'Akreditif Açılışı',amount:1200000,cur:'USD',term:'90 gün',purpose:'Ambalaj makinesi ithalatı',created:'09.12.2026',due:'19.12.2026',prio:'Orta',status:'',docs:[
+    {id:'d1',name:'Proforma Fatura',st:'mevcut'},
+    {id:'d2',name:'Akreditif Talimatı',st:'mevcut',sig:'İmza Talebi Gönderildi',sentAt:'14.12.2026 15:20',rem:0}]},
+  {id:'TRX-24070',cust:'c4',type:'Döviz Hesabı Açılışı',amount:null,cur:'TRY',term:'—',purpose:'İhracat tahsilatları',created:'11.12.2026',due:'22.12.2026',prio:'Orta',status:'Onay Bekleniyor',approver:'Selin Aydın',docs:[
+    {id:'d1',name:'Ticaret Sicil Gazetesi',st:'mevcut'},
+    {id:'d2',name:'Hesap Açılış Sözleşmesi',st:'mevcut',sig:'İmzalandı',signedAt:'13.12.2026 11:02'}]},
+  {id:'TRX-24066',cust:'c5',type:'Tarım Kredisi Yenileme',amount:2100000,cur:'TRY',term:'12 ay',purpose:'Sezonluk girdi finansmanı',created:'05.12.2026',due:'16.12.2026',prio:'Acil',status:'',docs:[
+    {id:'d1',name:'ÇKS Belgesi 2026',st:'eksik'},
+    {id:'d2',name:'Kredi Yenileme Talebi',st:'mevcut',sig:'İmza Bekleniyor'}]},
+  {id:'TRX-24083',cust:'c2',type:'Rotatif Kredi',amount:1000000,cur:'TRY',term:'12 ay',purpose:'Nakit akışı dengeleme',created:'15.12.2026',due:'23.12.2026',prio:'Düşük',status:'',docs:[
+    {id:'d1',name:'Vergi Levhası 2026',st:'mevcut'},
+    {id:'d2',name:'Rotatif Kredi Sözleşmesi',st:'mevcut',sig:'İmza Bekleniyor'}]},
+  {id:'TRX-24079',cust:'c6',type:'Leasing Ön Değerlendirme',amount:5200000,cur:'TRY',term:'48 ay',purpose:'İş makinesi',created:'13.12.2026',due:'20.12.2026',prio:'Orta',status:'',docs:[
+    {id:'d1',name:'Ekipman Proformaları',st:'mevcut'},
+    {id:'d2',name:'Leasing Başvuru Formu',st:'mevcut',sig:'İmzalandı',signedAt:'15.12.2026 16:40'}]},
+  {id:'TRX-24061',cust:'c6',type:'Teminat Mektubu',amount:3000000,cur:'TRY',term:'12 ay',purpose:'Kamu ihalesi geçici teminat',created:'02.12.2026',due:'12.12.2026',prio:'Orta',status:'Onaylandı',approver:'Selin Aydın',docs:[
+    {id:'d1',name:'Teminat Mektubu Talimatı',st:'mevcut',sig:'İmzalandı',signedAt:'08.12.2026 10:15'}]},
+  {id:'TRX-24058',cust:'c7',type:'Ticari Kredi Kartı',amount:400000,cur:'TRY',term:'Süresiz',purpose:'Şirket harcamaları',created:'01.12.2026',due:'10.12.2026',prio:'Düşük',status:'Onaylandı',approver:'Kemal Er',docs:[
+    {id:'d1',name:'Kart Başvuru Formu',st:'mevcut',sig:'İmzalandı',signedAt:'05.12.2026 14:00'}]},
+  {id:'TRX-24055',cust:'c3',type:'POS Başvurusu',amount:null,cur:'TRY',term:'—',purpose:'Fabrika satış mağazası',created:'28.11.2026',due:'08.12.2026',prio:'Düşük',status:'Reddedildi',approver:'Kemal Er',reason:'Üye işyeri kategorisi politika dışında (örnek)',docs:[
+    {id:'d1',name:'Üye İşyeri Sözleşmesi',st:'mevcut',sig:'İmzalandı',signedAt:'03.12.2026 09:30'}]}
+];}
+
+function seedAudit(){
+  var a=[
+    ['16.12.2026 09:05','Sistem','Otomasyon','—','Günlük kontrol çalıştı','Eksik belge ve imza taraması tamamlandı, 6 bildirim üretildi.'],
+    ['15.12.2026 16:40','Müşteri (simülasyon)','Müşteri','TRX-24079','Belge imzalandı','Leasing Başvuru Formu'],
+    ['15.12.2026 10:12','Mert Kaya','Portföy Yöneticisi','TRX-24083','Başvuru oluşturuldu','Rotatif kredi talebi şube kanalından alındı.'],
+    ['14.12.2026 15:20','Mert Kaya','Portföy Yöneticisi','TRX-24075','İmza talebi gönderildi','Akreditif Talimatı'],
+    ['13.12.2026 11:30','Mert Kaya','Portföy Yöneticisi','TRX-24070','Onaya gönderildi','Onaylayıcı: Selin Aydın'],
+    ['13.12.2026 11:02','Müşteri (simülasyon)','Müşteri','TRX-24070','Belge imzalandı','Hesap Açılış Sözleşmesi'],
+    ['12.12.2026 16:05','Selin Aydın','Kredi Onay Yetkilisi','TRX-24061','Onaylandı','Teminat mektubu düzenlenmek üzere operasyona iletildi.'],
+    ['11.12.2026 09:40','Sistem','Otomasyon','TRX-24081','Belge kontrolü tamamlandı','4 kurumsal belge doğrulandı, 2 sözleşme imza bekliyor.'],
+    ['10.12.2026 14:22','Mert Kaya','Portföy Yöneticisi','TRX-24081','Başvuru oluşturuldu','Ticari kredi başvurusu, 4.500.000 TL, 36 ay.'],
+    ['04.12.2026 17:10','Kemal Er','Şube Müdürü','TRX-24055','Reddedildi','Üye işyeri kategorisi politika dışında (örnek)']
+  ];
+  return a.map(function(r,i){return {ts:r[0],k:tsKey(r[0])+i/100,user:r[1],role:r[2],trx:r[3],action:r[4],detail:r[5]};});
+}
+function seedNotifs(){return [
+  {id:'n1',type:'acil',key:'sig-TRX-24081',trx:'TRX-24081',title:'Eksik imza: ABC Tekstil A.Ş.',body:'Genel Kredi Sözleşmesi ve Kefalet Sözleşmesi müşteri imzası bekliyor. Son tarih 18.12.2026.',ts:'16.12.2026 09:05',read:false},
+  {id:'n2',type:'acil',key:'doc-TRX-24066-d1',trx:'TRX-24066',title:'Eksik belge: Ege Tarım Ürünleri Koop.',body:'ÇKS Belgesi 2026 yüklenmedi. Yenileme son tarihi bugün.',ts:'16.12.2026 09:05',read:false},
+  {id:'n3',type:'uyari',key:'doc-TRX-24077-d2',trx:'TRX-24077',title:'Eksik belge: Deniz Lojistik Ltd. Şti.',body:'Güncel mali tablo bekleniyor. Son tarih 17.12.2026.',ts:'16.12.2026 09:05',read:false},
+  {id:'n4',type:'uyari',key:'rem-TRX-24075',trx:'TRX-24075',title:'Yanıtsız imza talebi: Mavi Gıda',body:'Akreditif Talimatı için gönderilen imza talebi 2 gündür bekliyor. Hatırlatma gönderebilirsiniz.',ts:'16.12.2026 09:05',read:false},
+  {id:'n5',type:'bilgi',key:'apr-TRX-24070',trx:'TRX-24070',title:'Onay bekliyor: Yıldız Yazılım A.Ş.',body:'Döviz hesabı açılışı Selin Aydın onayında.',ts:'16.12.2026 09:05',read:false},
+  {id:'n6',type:'tamam',key:'done-TRX-24061',trx:'TRX-24061',title:'Onaylandı: Kuzey İnşaat A.Ş.',body:'Teminat mektubu onaylandı ve operasyona iletildi.',ts:'12.12.2026 16:05',read:true}
+];}
+
+/* ---------- state ---------- */
+var S;
+function init(){
+  S={role:'py',page:'ws',sel:null,tab:'ozet',q:'',fStatus:'all',fPrio:'all',kpi:null,
+    notifOpen:false,nf:'all',aiOpen:false,demoOpen:false,modal:null,sigF:'İmza Bekleniyor',bulk:[],sigSel:{},
+    auditQ:'',auditTrx:'all',chat:[],typing:false,clock:10*60+4,seq:0,toasts:[],bump:{},
+    trx:seedTrx(),audit:seedAudit(),notifs:seedNotifs(),nseq:10,
+    demo:{selected:false,docs:false,notif:false,sigSent:false,sigDone:false,routed:false,approved:false,audit:false}};
+  S.trx.forEach(recompute);
+  S.chat.push({from:'ai',html:'Merhaba Mert, ben çalışma asistanınız. Günlük görevlerinizi özetleyebilir, eksik belgeleri ve yaklaşan son tarihleri listeleyebilirim. Onay, imza ve geri alınamaz işlemleri yalnızca yetkili çalışanlar yapar.'});
+}
+
+/* ---------- helpers ---------- */
+function parseD(s){var p=s.split('.');return new Date(+p[2],+p[1]-1,+p[0]);}
+function tsKey(s){var d=s.split(' ');var dt=parseD(d[0]);var t=(d[1]||'00:00').split(':');return dt.getTime()+(+t[0])*3600000+(+t[1])*60000;}
+function daysLeft(due){return Math.round((parseD(due)-TODAY)/864e5);}
+function dueLbl(t){var d=daysLeft(t.due);if(isDone(t))return 'Sonuçlandı';if(d<0)return (-d)+' gün gecikti';if(d===0)return 'Son gün bugün';if(d===1)return 'Son gün yarın';return d+' gün kaldı';}
+function money(a,c){if(a==null)return '—';return new Intl.NumberFormat('tr-TR').format(a)+(c==='USD'?' USD':' TL');}
+function isDone(t){return t.status==='Onaylandı'||t.status==='Reddedildi';}
+function get(id){for(var i=0;i<S.trx.length;i++)if(S.trx[i].id===id)return S.trx[i];return null;}
+function cust(t){return CUST[t.cust];}
+function sigs(t){return t.docs.filter(function(d){return d.sig;});}
+function missing(t){return t.docs.filter(function(d){return d.st!=='mevcut';});}
+function unsigned(t){return sigs(t).filter(function(d){return d.sig!=='İmzalandı';});}
+function tryAmt(t){return t.amount==null?0:(t.cur==='USD'?t.amount*35:t.amount);}
+function nowStr(){S.clock+=1+(S.seq%3);S.seq++;var hh=Math.floor(S.clock/60),mm=S.clock%60;return '16.12.2026 '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+function me(){return USERS[S.role];}
+function recompute(t){
+  if(t.status==='Onay Bekleniyor'||isDone(t))return;
+  if(missing(t).length){t.status='Belge Kontrolü';return;}
+  var s=sigs(t);
+  if(!s.length||s.every(function(d){return d.sig==='İmzalandı';})){t.status='İmzalandı';return;}
+  if(s.some(function(d){return d.sig==='İmza Bekleniyor';})){t.status='İmza Bekleniyor';return;}
+  t.status='İmza Talebi Gönderildi';
+}
+function log(trx,action,detail,actor){
+  var ts=nowStr();var u=actor||{name:me().name,role:me().role};
+  S.audit.unshift({ts:ts,k:tsKey(ts)+S.seq/1000,user:u.name,role:u.role,trx:trx,action:action,detail:detail||''});
+}
+function notify(type,key,trx,title,body){S.notifs.unshift({id:'n'+(++S.nseq),type:type,key:key,trx:trx,title:title,body:body,ts:nowStrPeek(),read:false});}
+function nowStrPeek(){var hh=Math.floor(S.clock/60),mm=S.clock%60;return '16.12.2026 '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+function resolveN(key){S.notifs.forEach(function(n){if(n.key===key)n.read=true;});}
+function toast(msg){var id=Date.now()+Math.random();S.toasts.push({id:id,msg:msg});setTimeout(function(){S.toasts=S.toasts.filter(function(x){return x.id!==id;});render();},3600);}
+function chip(st){return '<span class="chip'+(st==='Reddedildi'?' dk':'')+'" style="--bgc:'+STC[st]+'">'+h(st)+'</span>';}
+function prioTag(p){return '<span class="due"><span class="pdot" style="background:'+PRIO[p].c+'"></span>'+p+'</span>';}
+function stepIdx(t){return {'Belge Kontrolü':1,'İmza Bekleniyor':2,'İmza Talebi Gönderildi':2,'İmzalandı':3,'Onay Bekleniyor':3,'Onaylandı':5,'Reddedildi':4}[t.status];}
+
+function kpis(){
+  var open=S.trx.filter(function(t){return !isDone(t);});
+  return {
+    bekleyen:open.length,
+    imza:open.filter(function(t){return unsigned(t).length;}).length,
+    sure:open.filter(function(t){return daysLeft(t.due)<=2;}).length,
+    tamam:S.trx.filter(isDone).length,
+    onay:S.trx.filter(function(t){return t.status==='Onaylandı';}).length,
+    ret:S.trx.filter(function(t){return t.status==='Reddedildi';}).length,
+    onayBek:S.trx.filter(function(t){return t.status==='Onay Bekleniyor';}).length
+  };
+}
+function nextAction(t){
+  var c=cust(t);
+  switch(t.status){
+    case 'Belge Kontrolü':return {txt:'Eksik belgeyi tamamlayın',sub:missing(t).map(function(d){return d.name;}).join(', ')+(missing(t).some(function(d){return d.st==='talep';})?' (müşteriden talep edildi)':''),tab:'belge',btn:'Belgelere git'};
+    case 'İmza Bekleniyor':return {txt:'Dijital imza talebi gönderin',sub:unsigned(t).filter(function(d){return d.sig==='İmza Bekleniyor';}).map(function(d){return d.name;}).join(', ')+' imza bekliyor.',tab:'imza',btn:'İmza talebi hazırla'};
+    case 'İmza Talebi Gönderildi':return {txt:'Müşteri imzası bekleniyor',sub:c.contact.split(',')[0]+' kişisine imza bağlantısı iletildi.',tab:'imza',btn:'İmza durumunu gör'};
+    case 'İmzalandı':return {txt:'Yetkili onayına gönderin',sub:'Tüm belgeler ve imzalar tamam. İşlem onaya hazır.',tab:'imza',btn:'Onaya gönder',route:true};
+    case 'Onay Bekleniyor':return {txt:t.approver+' onayında',sub:'İnsan onayı tamamlanmadan işlem sonuçlanmaz.',tab:'imza',btn:S.role==='ap'?'Onay ekranını aç':'Onay durumunu gör'};
+    case 'Onaylandı':return {txt:'İşlem onaylandı',sub:'Onaylayan: '+t.approver+'. Kullandırım için operasyona iletildi.',tab:'gecmis',btn:'Geçmişi gör'};
+    default:return {txt:'İşlem reddedildi',sub:'Gerekçe: '+(t.reason||'—'),tab:'gecmis',btn:'Geçmişi gör'};
+  }
+}
+
+/* ---------- views ---------- */
+function vSide(){
+  var k=kpis();var unread=S.notifs.filter(function(n){return !n.read;}).length;
+  function nav(id,icon,label,cnt){return '<button class="nav'+(S.page===id?' on':'')+'" data-a="nav" data-v="'+id+'">'+ic(icon)+'<span>'+label+'</span>'+(cnt?'<span class="cnt">'+cnt+'</span>':'')+'</button>';}
+  return '<aside class="side"><div class="brand"><b>Garanti BBVA</b><span>Zero-Touch Çalışan Alanı</span></div>'+
+    nav('ws','grid','Çalışma Alanı',k.bekleyen)+
+    nav('sig','pen','İmza ve Onay',k.imza+k.onayBek)+
+    nav('audit','history','Denetim Kaydı')+
+    '<button class="nav" data-a="notif-toggle">'+ic('bell')+'<span>Bildirimler</span>'+(unread?'<span class="cnt">'+unread+'</span>':'')+'</button>'+
+    '<div class="side-foot">'+ic('shield','s')+'<span>Prototip. Kurgusal veriler, gerçek sistem bağlantısı ve hukuki geçerliliği olan imza yoktur.</span></div></aside>';
+}
+function vTop(){
+  var titles={ws:'Bütünleşik Çalışan İşlem Ekranı',sig:'Dijital İmza ve Onay',audit:'Denetim Kaydı'};
+  var unread=S.notifs.filter(function(n){return !n.read;}).length;
+  var dn=demoSteps().filter(function(s){return s.ok;}).length;
+  return '<header class="top"><h1>'+titles[S.page]+'</h1><div class="sp"></div>'+
+    '<label class="gsearch">'+ic('search','s')+'<input id="gq" data-m="q" data-live="1" placeholder="Müşteri, işlem no veya tür ara" value="'+h(S.q)+'"></label>'+
+    '<div style="position:relative"><button class="ibtn'+(S.demoOpen?' on':'')+'" data-a="demo-toggle" aria-expanded="'+S.demoOpen+'">'+ic('play','s')+'<span class="lbl-hide">Demo rehberi</span> '+dn+'/8</button>'+(S.demoOpen?vDemo():'')+'</div>'+
+    '<button class="ibtn'+(S.aiOpen?' on':'')+'" data-a="ai-toggle">'+ic('spark','s')+'<span class="lbl-hide">Asistan</span></button>'+
+    '<button class="ibtn'+(S.notifOpen?' on':'')+'" data-a="notif-toggle" aria-label="Bildirimler">'+ic('bell')+(unread?'<span class="badge">'+unread+'</span>':'')+'</button>'+
+    '<div class="rolesel"><span class="av'+(S.role==='ap'?' ap':'')+'">'+me().ini+'</span><select id="role" data-m="role" aria-label="Rol">'+
+      '<option value="py"'+(S.role==='py'?' selected':'')+'>Mert Kaya, Portföy Yöneticisi</option>'+
+      '<option value="ap"'+(S.role==='ap'?' selected':'')+'>Selin Aydın, Kredi Onay Yetkilisi</option></select></div>'+
+    '</header>';
+}
+function demoSteps(){var d=S.demo;return [
+  {ok:d.selected,t:'İşlem listesinden ABC Tekstil başvurusunu seçin',go:'g-open'},
+  {ok:d.docs,t:'Müşteri bilgilerini ve belgeleri inceleyin',go:'g-docs'},
+  {ok:d.notif,t:'Eksik imza bildirimini açın',go:'g-notif'},
+  {ok:d.sigSent,t:'Dijital imza talebi gönderin',go:'g-sig'},
+  {ok:d.sigDone,t:'Müşterinin imzalamasını simüle edin',go:'g-sig'},
+  {ok:d.routed,t:'Başvuruyu yetkili onayına gönderin',go:'g-sig'},
+  {ok:d.approved,t:'Onaylayıcı rolüne geçip onaylayın',go:'g-role'},
+  {ok:d.audit&&d.approved,t:'Güncel durumu ve denetim kaydını görüntüleyin',go:'g-audit'}
+];}
+function vDemo(){
+  var st=demoSteps();var n=st.filter(function(s){return s.ok;}).length;var cur=-1;
+  for(var i=0;i<st.length;i++){if(!st[i].ok){cur=i;break;}}
+  return '<div class="demo"><h4>ABC Tekstil ticari kredi senaryosu</h4><div class="note">Sunum ve kullanıcı testi için adımlar kendiliğinden işaretlenir.</div>'+
+  '<div class="prog"><i style="width:'+(n/8*100)+'%"></i></div>'+
+  st.map(function(s,i){return '<div class="dstep'+(s.ok?' ok':'')+(i===cur?' cur':'')+'"><span class="ck">'+(s.ok?'✓':(i+1))+'</span><span class="tx">'+s.t+'</span>'+(!s.ok?'<button class="btn sm ghost" data-a="'+s.go+'">Göster</button>':'')+'</div>';}).join('')+
+  '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="note">'+(n===8?'Senaryo tamamlandı.':'Sıradaki adım vurgulandı.')+'</span><button class="btn sm" data-a="demo-reset">'+ic('refresh','s')+'Demoyu sıfırla</button></div></div>';
+}
+
+function vKpis(){
+  var k=kpis();
+  function card(id,acc,icon,lbl,num,sub){return '<button class="kpi'+(S.kpi===id?' on':'')+'" style="--acc:'+acc+'" data-a="kpi" data-v="'+id+'"><div class="lbl">'+ic(icon,'s')+lbl+'</div><div class="num'+(S.bump[id]?' bump':'')+'">'+num+'</div><div class="sub">'+sub+'</div></button>';}
+  return '<div class="kpis">'+
+    card('bekleyen','#001391','clock','Bekleyen Görevler',k.bekleyen,'Sonuçlanmamış işlemler')+
+    card('imza','#FFE761','pen','İmza Bekleyen İşlemler',k.imza,'Müşteri imzası tamamlanmadı')+
+    card('sure','#FFB56B','alert','Süresi Yaklaşan İşlemler',k.sure,'Son tarihe 2 gün veya daha az')+
+    card('tamam','#88E783','okc','Tamamlanan İşlemler',k.tamam,k.onay+' onay, '+k.ret+' ret')+
+  '</div>';
+}
+function filtered(){
+  var q=S.q.trim().toLocaleLowerCase('tr-TR');
+  return S.trx.filter(function(t){
+    var c=cust(t);
+    if(q&&(c.name+' '+t.id+' '+t.type).toLocaleLowerCase('tr-TR').indexOf(q)<0)return false;
+    if(S.fStatus!=='all'&&t.status!==S.fStatus)return false;
+    if(S.fPrio!=='all'&&t.prio!==S.fPrio)return false;
+    if(S.kpi==='bekleyen'&&isDone(t))return false;
+    if(S.kpi==='imza'&&(isDone(t)||!unsigned(t).length))return false;
+    if(S.kpi==='sure'&&(isDone(t)||daysLeft(t.due)>2))return false;
+    if(S.kpi==='tamam'&&!isDone(t))return false;
+    return true;
+  }).sort(function(a,b){if(isDone(a)!==isDone(b))return isDone(a)?1:-1;return daysLeft(a.due)-daysLeft(b.due)||PRIO[b.prio].w-PRIO[a.prio].w;});
+}
+function vList(){
+  var L=filtered();
+  var kl={bekleyen:'Bekleyen görevler',imza:'İmza bekleyenler',sure:'Süresi yaklaşanlar',tamam:'Tamamlananlar'};
+  return '<section class="panel"><div class="panel-h"><h2>İşlemler</h2><span class="note">'+L.length+' kayıt</span></div>'+
+  '<div class="list-tools"><label class="fld">'+ic('search','s')+'<input id="lq" data-m="q" data-live="1" placeholder="Müşteri, işlem no veya tür" value="'+h(S.q)+'"></label>'+
+  '<div class="row2"><select class="sel" id="fs" data-m="fStatus" aria-label="Durum"><option value="all">Tüm durumlar</option>'+STATUSES.map(function(s){return '<option'+(S.fStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select>'+
+  '<select class="sel" id="fp" data-m="fPrio" aria-label="Öncelik"><option value="all">Tüm öncelikler</option>'+Object.keys(PRIO).map(function(p){return '<option'+(S.fPrio===p?' selected':'')+'>'+p+'</option>';}).join('')+'</select></div>'+
+  ((S.kpi||S.q||S.fStatus!=='all'||S.fPrio!=='all')?'<div class="filterbar">'+(S.kpi?'<span class="chip" style="--bgc:#C9DEFF">'+kl[S.kpi]+'</span>':'')+'<button class="link" data-a="clear-f">Filtreleri temizle</button></div>':'')+
+  '</div><div class="tlist" id="tlist" data-keep>'+
+  (L.length?L.map(function(t){var c=cust(t);var d=daysLeft(t.due);return '<button class="titem'+(S.sel===t.id?' on':'')+'" data-a="open" data-v="'+t.id+'">'+
+    '<div class="l1"><span class="nm">'+h(c.name)+'</span>'+prioTag(t.prio)+'</div>'+
+    '<div class="l2">'+t.id+', '+h(t.type)+'</div>'+
+    '<div class="l3">'+chip(t.status)+'<span class="due'+(!isDone(t)&&d<=1?' hot':'')+'">'+ic('clock','s')+dueLbl(t)+'</span><span class="due" style="margin-left:auto">'+money(t.amount,t.cur)+'</span></div></button>';}).join('')
+   :'<div class="empty">Bu filtrelerle eşleşen işlem yok. Filtreleri temizleyerek tüm işlemleri görebilirsiniz.</div>')+
+  '</div></section>';
+}
+function vToday(){
+  var open=S.trx.filter(function(t){return !isDone(t);}).sort(function(a,b){return score(b)-score(a);});
+  var mine=S.role==='ap'?open.filter(function(t){return t.status==='Onay Bekleniyor';}):open.filter(function(t){return t.status!=='Onay Bekleniyor';});
+  var recent=S.audit.slice(0,5);
+  return '<div style="display:flex;flex-direction:column;gap:18px">'+
+  '<section class="panel"><div class="panel-h"><h2>'+(S.role==='ap'?'Onayınızı bekleyen işlemler':'Günün işleri')+'</h2><div class="sp"></div><span class="note">Önceliğe göre sıralı</span></div>'+
+   (mine.length?mine.map(function(t){var n=nextAction(t);var d=daysLeft(t.due);return '<div class="task"><span class="pdot" style="background:'+PRIO[t.prio].c+';width:10px;height:10px"></span><div class="tx"><b>'+h(cust(t).name)+': '+h(n.txt.charAt(0).toLocaleLowerCase('tr-TR')+n.txt.slice(1))+'</b><span>'+t.id+', '+h(t.type)+'. '+dueLbl(t)+'.</span></div>'+(d<=1?'<span class="chip dk" style="--bgc:#FFC9CC">'+(d<=0?'Bugün':'Yarın')+'</span>':'')+'<button class="btn sm" data-a="open" data-v="'+t.id+'">Aç</button></div>';}).join('')
+   :'<div class="empty">Bekleyen işiniz yok.</div>')+'</section>'+
+  '<section class="panel"><div class="panel-h"><h2>Son hareketler</h2><div class="sp"></div><button class="link" data-a="nav" data-v="audit">Denetim kaydı</button></div>'+
+   '<div style="padding:14px 16px"><ul class="tl">'+recent.map(function(a){return '<li><div><b>'+h(a.action)+'</b>'+(a.trx!=='—'?', '+a.trx:'')+'</div><div class="ts">'+a.ts+', '+h(a.user)+'</div></li>';}).join('')+'</ul></div></section></div>';
+}
+function vDetail(t){
+  var c=cust(t);var si=stepIdx(t);var n=nextAction(t);
+  var labels=['Başvuru','Belge kontrolü','Müşteri imzası','Yetkili onayı','Sonuç'];
+  var steps=labels.map(function(l,i){var cls='';if(t.status==='Reddedildi'&&i===4)cls='rej';else if(i<si||(si===5))cls='done';else if(i===si)cls='cur';
+    var mark=cls==='done'?'✓':(cls==='rej'?'✕':(i+1));if(i===4&&t.status==='Onaylandı')l='Onaylandı';if(i===4&&t.status==='Reddedildi')l='Reddedildi';
+    return '<div class="step '+cls+'"><div class="dot">'+mark+'</div>'+l+'</div>';}).join('');
+  var mis=missing(t).length,uns=unsigned(t).length;
+  var primary='';
+  if(n.route){primary='<button class="btn pri" data-a="route" data-v="'+t.id+'"'+(S.role!=='py'?' disabled title="Bu adımı portföy yöneticisi yapar"':'')+'>'+ic('route','s')+'Onaya gönder</button>';}
+  else if(t.status==='Onay Bekleniyor'&&S.role==='ap'&&t.approver==='Selin Aydın'){primary='<button class="btn dan" data-a="reject" data-v="'+t.id+'">'+ic('xc','s')+'Reddet</button><button class="btn ok" data-a="approve" data-v="'+t.id+'">'+ic('okc','s')+'Onayla</button>';}
+  else primary='<button class="btn'+(isDone(t)?'':' pri')+'" data-a="tab" data-v="'+n.tab+'">'+n.btn+'</button>';
+  var tabs=[['ozet','Özet',0],['belge','Belgeler',mis],['imza','İmza ve Onay',uns],['gecmis','İşlem geçmişi',0]];
+  return '<section class="panel" id="detail"><div class="dhead"><div class="t1"><button class="btn sm ghost" style="color:#fff;margin-left:-8px" data-a="close-detail" aria-label="Kapat">'+ic('back','s')+'</button><div><h2>'+h(c.name)+'</h2><div class="meta">'+t.id+', '+h(t.type)+', başvuru '+t.created+'</div></div>'+
+   '<div class="amt"><b>'+money(t.amount,t.cur)+'</b><span>Son tarih '+t.due+', '+dueLbl(t).toLocaleLowerCase('tr-TR')+'</span></div></div>'+
+   '<div class="steps">'+steps+'</div></div>'+
+   '<div class="next">'+chip(t.status)+'<div class="tx"><b>'+h(n.txt)+'</b><span>'+h(n.sub)+'</span></div>'+primary+'</div>'+
+   '<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" class="tab'+(S.tab===x[0]?' on':'')+'" data-a="tab" data-v="'+x[0]+'">'+x[1]+(x[2]?'<span class="n">'+x[2]+'</span>':'')+'</button>';}).join('')+'</div>'+
+   '<div class="tbody">'+({ozet:tOzet,belge:tBelge,imza:tImza,gecmis:tGecmis}[S.tab])(t)+'</div></section>';
+}
+function tOzet(t){
+  var c=cust(t);
+  var others=S.trx.filter(function(x){return x.cust===t.cust&&x.id!==t.id;});
+  var util=Math.round(c.risk/c.limit*100);
+  return '<div class="grid2"><div><h3 class="sec-t">'+ic('user','s')+'Müşteri bilgileri</h3><dl class="kv">'+
+    '<dt>Unvan</dt><dd>'+h(c.name)+'</dd><dt>Vergi no</dt><dd>'+c.vkn+' '+ic('lock','s')+'</dd><dt>Segment</dt><dd>'+c.seg+'</dd><dt>Sektör</dt><dd>'+c.sector+'</dd>'+
+    '<dt>Şube</dt><dd>'+c.branch+'</dd><dt>Müşteri olduğu yıl</dt><dd>'+c.since+'</dd><dt>Yetkili kişi</dt><dd>'+h(c.contact)+'</dd><dt>Telefon</dt><dd>'+c.phone+'</dd></dl></div>'+
+    '<div><h3 class="sec-t">'+ic('file','s')+'İşlem bilgileri</h3><dl class="kv">'+
+    '<dt>İşlem türü</dt><dd>'+h(t.type)+'</dd><dt>Tutar</dt><dd>'+money(t.amount,t.cur)+'</dd><dt>Vade</dt><dd>'+t.term+'</dd><dt>Kullanım amacı</dt><dd>'+h(t.purpose)+'</dd>'+
+    '<dt>Öncelik</dt><dd>'+prioTag(t.prio)+'</dd><dt>Onaylayıcı</dt><dd>'+(t.approver||'Henüz atanmadı')+'</dd>'+
+    '<dt>Mevcut limit / risk</dt><dd>'+money(c.limit)+' / '+money(c.risk)+' (%'+util+')</dd><dt>İç derece (örnek)</dt><dd>'+c.rating+'</dd></dl></div></div>'+
+    '<div style="margin-top:20px"><h3 class="sec-t">Bu müşterinin diğer işlemleri</h3>'+(others.length?'<div class="tw"><table class="tbl"><tbody>'+others.map(function(o){return '<tr class="click" data-a="open" data-v="'+o.id+'"><td>'+o.id+'</td><td>'+h(o.type)+'</td><td>'+chip(o.status)+'</td><td>'+money(o.amount,o.cur)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="note">Başka açık ya da geçmiş işlem yok.</div>')+'</div>'+
+    '<div class="note" style="margin-top:16px">'+ic('shield','s')+'<span>Kimlik ve iletişim bilgileri KVKK kapsamında maskelenmiştir. Tüm veriler kurgusaldır.</span></div>';
+}
+function tBelge(t){
+  return '<h3 class="sec-t">'+ic('file','s')+'Müşteri belgeleri</h3>'+t.docs.map(function(d){
+    var st=d.st==='eksik'?'<span class="chip dk" style="--bgc:#FFC9CC">Eksik</span>':d.st==='talep'?'<span class="chip" style="--bgc:#FFE761">Müşteriden talep edildi</span>':(d.sig?chip(d.sig):'<span class="chip" style="--bgc:#E2E6EA">Doğrulandı</span>');
+    var acts='';
+    if(d.st==='eksik')acts='<button class="btn sm" data-a="req-doc" data-v="'+t.id+'" data-d="'+d.id+'"'+(S.role!=='py'?' disabled':'')+'>'+ic('mail','s')+'Müşteriden iste</button><button class="btn sm ghost" data-a="recv-doc" data-v="'+t.id+'" data-d="'+d.id+'">'+ic('upload','s')+'Belge geldi (simülasyon)</button>';
+    else if(d.st==='talep')acts='<button class="btn sm" data-a="recv-doc" data-v="'+t.id+'" data-d="'+d.id+'">'+ic('upload','s')+'Belge geldi (simülasyon)</button>';
+    else acts='<button class="btn sm" data-a="preview" data-v="'+t.id+'" data-d="'+d.id+'">'+ic('eye','s')+'Önizle</button>';
+    return '<div class="doc"><span class="ic'+(d.st!=='mevcut'?' miss':'')+'">'+ic(d.st!=='mevcut'?'alert':(d.sig?'pen':'file'),'s')+'</span><div class="nm"><b>'+h(d.name)+'</b><span>'+(d.sig?'İmza gerektiren sözleşme':'Kurumsal belge')+(d.signedAt?', imza '+d.signedAt:'')+'</span></div>'+st+'<div class="acts">'+acts+'</div></div>';
+  }).join('');
+}
+function tImza(t){
+  var s=sigs(t);var sel=S.sigSel[t.id]||[];
+  var pend=s.filter(function(d){return d.sig==='İmza Bekleniyor';});
+  var sent=s.filter(function(d){return d.sig==='İmza Talebi Gönderildi';});
+  var canPy=S.role==='py';
+  var out='<h3 class="sec-t">'+ic('pen','s')+'Müşteri imzası gereken belgeler</h3>';
+  if(!s.length)out+='<div class="note">Bu işlem için müşteri imzası gerekmiyor.</div>';
+  out+=s.map(function(d){
+    var acts='<button class="btn sm ghost" data-a="preview" data-v="'+t.id+'" data-d="'+d.id+'">'+ic('eye','s')+'Önizle</button>';
+    if(d.sig==='İmza Talebi Gönderildi')acts+='<button class="btn sm" data-a="remind" data-v="'+t.id+'" data-d="'+d.id+'"'+(canPy?'':' disabled')+'>'+ic('bell','s')+'Hatırlat</button>';
+    var lead=d.sig==='İmza Bekleniyor'?'<input type="checkbox" aria-label="'+h(d.name)+' seç" data-a="sig-toggle" data-v="'+t.id+'" data-d="'+d.id+'"'+(sel.indexOf(d.id)>=0?' checked':'')+(canPy?'':' disabled')+'>':'<span class="ic">'+ic(d.sig==='İmzalandı'?'okc':'clock','s')+'</span>';
+    var info=d.sig==='İmzalandı'?'İmzalandı: '+d.signedAt:d.sig==='İmza Talebi Gönderildi'?'Gönderildi: '+d.sentAt+(d.rem?', '+d.rem+' hatırlatma':''):'Henüz gönderilmedi';
+    return '<div class="doc">'+lead+'<div class="nm"><b>'+h(d.name)+'</b><span>'+info+'</span></div>'+chip(d.sig)+'<div class="acts">'+acts+'</div></div>';
+  }).join('');
+  if(pend.length){
+    out+='<div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-a="send-sig" data-v="'+t.id+'"'+(canPy&&!missing(t).length?'':' disabled')+'>'+ic('send','s')+(sel.length?'Seçilen '+sel.length+' belge için imza talebi gönder':'Tüm bekleyenler için imza talebi gönder')+'</button><span class="note">Talep, '+h(cust(t).contact.split(',')[0])+' kişisine e-posta ve SMS ile iletilir (simülasyon).</span></div>';
+    if(missing(t).length)out+='<div class="lock">'+ic('alert','s')+'Eksik belge tamamlanmadan imza talebi gönderilemez.</div>';
+    if(!canPy)out+='<div class="lock">'+ic('lock','s')+'İmza talebini portföy yöneticisi gönderir.</div>';
+  }
+  if(sent.length){
+    out+='<div class="sim"><span class="ic" style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--primary)">'+ic('user','s')+'</span><div class="tx"><b>Müşteri simülasyonu</b>Müşterinin mobil şubeden imza bağlantısını açıp onayladığını canlandırır.</div><button class="btn ok" data-a="cust-sign" data-v="'+t.id+'">'+ic('pen','s')+'Müşteri imzaladı</button></div>';
+  }
+  out+='<div class="appbox"><h3 class="sec-t">'+ic('usercheck','s')+'Yetkili onayı</h3>';
+  if(t.status==='İmzalandı'){
+    out+='<p class="note" style="margin:0 0 10px">Tüm imzalar tamamlandı. İşlemi tutar yetkisine uygun bir onaylayıcıya yönlendirin.</p><button class="btn pri" data-a="route" data-v="'+t.id+'"'+(canPy?'':' disabled')+'>'+ic('route','s')+'Yetkili onayına gönder</button>'+(canPy?'':'<div class="lock">'+ic('lock','s')+'Onaya gönderme adımını portföy yöneticisi yapar.</div>');
+  }else if(t.status==='Onay Bekleniyor'){
+    out+='<p style="margin:0 0 10px">'+chip('Onay Bekleniyor')+' <span class="note" style="display:inline">Onaylayıcı: '+t.approver+'</span></p>';
+    if(S.role==='ap'&&t.approver==='Selin Aydın')out+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" data-a="approve" data-v="'+t.id+'">'+ic('okc','s')+'Onayla</button><button class="btn dan" data-a="reject" data-v="'+t.id+'">'+ic('xc','s')+'Reddet</button></div>';
+    else if(S.role==='ap')out+='<div class="lock">'+ic('lock','s')+'Bu işlem '+t.approver+' onayında. Size atanmadığı için karar veremezsiniz.</div>';
+    else out+='<div class="lock">'+ic('lock','s')+'Onay yetkisi yalnızca Kredi Onay Yetkilisi rolündedir. Demoda üst bardan rolü değiştirerek devam edin.</div>';
+  }else if(t.status==='Onaylandı'){
+    out+='<p style="margin:0">'+chip('Onaylandı')+' <span class="note" style="display:inline">'+t.approver+' tarafından onaylandı.</span></p>';
+  }else if(t.status==='Reddedildi'){
+    out+='<p style="margin:0">'+chip('Reddedildi')+' <span class="note" style="display:inline">Gerekçe: '+h(t.reason)+'</span></p>';
+  }else out+='<p class="note" style="margin:0">Belge ve imza adımları tamamlandığında onaya gönderilebilir.</p>';
+  return out+'</div>';
+}
+function tGecmis(t){
+  var L=S.audit.filter(function(a){return a.trx===t.id;});
+  return '<h3 class="sec-t">'+ic('history','s')+'İşlem geçmişi</h3>'+(L.length?'<ul class="tl">'+L.map(function(a){return '<li><div><b>'+h(a.action)+'</b>'+(a.detail?': '+h(a.detail):'')+'</div><div class="ts">'+a.ts+', '+h(a.user)+' ('+h(a.role)+')</div></li>';}).join('')+'</ul>':'<div class="note">Kayıt yok.</div>')+
+  '<div class="note" style="margin-top:4px">'+ic('shield','s')+'<span>Kayıtlar yalnızca eklenebilir, değiştirilemez (simülasyon).</span></div>';
+}
+function vWS(){
+  var t=S.sel&&get(S.sel);
+  return vKpis()+'<div class="ws">'+vList()+(t?vDetail(t):vToday())+'</div>';
+}
+
+/* sign & approval page */
+function sigItems(){
+  var items=[];
+  S.trx.forEach(function(t){
+    sigs(t).forEach(function(d){items.push({kind:'doc',t:t,d:d,st:d.sig,when:d.signedAt||d.sentAt||t.created});});
+    if(t.status==='Onay Bekleniyor'||isDone(t))items.push({kind:'trx',t:t,st:t.status,when:t.created});
+  });
+  return items;
+}
+function vSig(){
+  var items=sigItems();
+  var counts={};SIG_ST.forEach(function(s){counts[s]=items.filter(function(i){return i.st===s;}).length;});
+  var L=items.filter(function(i){return i.st===S.sigF;});
+  var canPy=S.role==='py';
+  var bulkable=S.sigF==='İmza Bekleniyor';
+  return '<section class="panel"><div class="panel-h"><h2>İmza ve onay takibi</h2><div class="sp"></div>'+(bulkable?'<button class="btn pri sm" data-a="bulk-send"'+(S.bulk.length&&canPy?'':' disabled')+'>'+ic('send','s')+'Seçilenlere imza talebi gönder ('+S.bulk.length+')</button>':'')+'</div>'+
+  '<div class="fchips">'+SIG_ST.map(function(s){return '<button class="fchip'+(S.sigF===s?' on':'')+'" data-a="sigf" data-v="'+s+'"><span class="pdot" style="background:'+STC[s]+'"></span>'+s+'<span class="n">'+counts[s]+'</span></button>';}).join('')+'</div>'+
+  '<div class="tw"><table class="tbl nw"><thead><tr>'+(bulkable?'<th></th>':'')+'<th>Müşteri</th><th>İşlem</th><th>Kalem</th><th>Durum</th><th>Son hareket</th><th style="text-align:right">Aksiyon</th></tr></thead><tbody>'+
+  (L.length?L.map(function(i){
+    var t=i.t,c=cust(t),key=t.id+':'+(i.d?i.d.id:'');var act='';
+    if(i.kind==='doc'){
+      if(i.st==='İmza Bekleniyor')act='<button class="btn sm" data-a="send-one" data-v="'+t.id+'" data-d="'+i.d.id+'"'+(canPy&&!missing(t).length?'':' disabled title="'+(missing(t).length?'Önce eksik belge tamamlanmalı':'Portföy yöneticisi gönderir')+'"')+'>'+ic('send','s')+'Talep gönder</button>';
+      else if(i.st==='İmza Talebi Gönderildi')act='<button class="btn sm" data-a="remind" data-v="'+t.id+'" data-d="'+i.d.id+'"'+(canPy?'':' disabled')+'>'+ic('bell','s')+'Hatırlat</button>';
+      else act='<button class="btn sm" data-a="preview" data-v="'+t.id+'" data-d="'+i.d.id+'">'+ic('eye','s')+'İncele</button>';
+    }else{
+      if(i.st==='Onay Bekleniyor'&&S.role==='ap'&&t.approver==='Selin Aydın')act='<button class="btn sm ok" data-a="approve" data-v="'+t.id+'">Onayla</button> <button class="btn sm dan" data-a="reject" data-v="'+t.id+'">Reddet</button>';
+      else if(i.st==='Onay Bekleniyor')act='<span class="note" style="display:inline-flex">'+ic('lock','s')+t.approver+' onayında</span>';
+      else act='<button class="btn sm ghost" data-a="open-tab" data-v="'+t.id+'" data-d="gecmis">Geçmiş</button>';
+    }
+    return '<tr>'+(bulkable?'<td><input type="checkbox" aria-label="Seç" data-a="bulk-toggle" data-v="'+key+'"'+(S.bulk.indexOf(key)>=0?' checked':'')+(canPy&&!missing(t).length?'':' disabled')+'></td>':'')+
+      '<td><button class="link" data-a="open" data-v="'+t.id+'">'+h(c.name)+'</button></td><td>'+t.id+'<div class="note">'+h(t.type)+'</div></td><td>'+(i.d?h(i.d.name):'Kredi onayı'+(t.approver?', '+t.approver:''))+'</td><td>'+chip(i.st)+'</td><td>'+(i.when||'—')+(i.d&&i.d.rem?'<div class="note">'+i.d.rem+' hatırlatma</div>':'')+'</td><td style="text-align:right;white-space:nowrap">'+act+'</td></tr>';
+  }).join(''):'<tr><td colspan="7"><div class="empty">Bu durumda kayıt yok.</div></td></tr>')+
+  '</tbody></table></div></section>'+
+  '<div class="note">'+ic('info','s')+'<span>İmzalar simülasyondur ve hukuki geçerliliği yoktur. Onay kararları yalnızca yetkili kişi tarafından verilir; asistan veya otomasyon onay veremez.</span></div>';
+}
+
+/* audit */
+function vAudit(){
+  var q=S.auditQ.toLocaleLowerCase('tr-TR');
+  var L=S.audit.slice().sort(function(a,b){return b.k-a.k;}).filter(function(a){
+    if(S.auditTrx!=='all'&&a.trx!==S.auditTrx)return false;
+    if(q&&(a.user+' '+a.action+' '+a.detail+' '+a.trx).toLocaleLowerCase('tr-TR').indexOf(q)<0)return false;return true;});
+  var ids=S.trx.map(function(t){return t.id;});
+  return '<section class="panel"><div class="panel-h"><h2>Denetim kaydı</h2><span class="chip" style="--bgc:#E2E6EA">'+ic('lock','s')+'Yalnızca ekleme</span><div class="sp"></div><span class="note">'+L.length+' kayıt</span></div>'+
+  '<div class="list-tools" style="flex-direction:row;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:220px">'+ic('search','s')+'<input id="aq" data-m="auditQ" data-live="1" placeholder="Kişi, işlem veya açıklama ara" value="'+h(S.auditQ)+'"></label>'+
+  '<select class="sel" style="width:auto;min-width:200px" id="at" data-m="auditTrx" aria-label="İşlem"><option value="all">Tüm işlemler</option>'+ids.map(function(i){return '<option'+(S.auditTrx===i?' selected':'')+'>'+i+'</option>';}).join('')+'</select></div>'+
+  '<div class="tw"><table class="tbl"><thead><tr><th>Zaman</th><th>Kişi</th><th>Rol</th><th>İşlem no</th><th>Eylem</th><th>Açıklama</th></tr></thead><tbody>'+
+  L.map(function(a){return '<tr><td style="white-space:nowrap">'+a.ts+'</td><td>'+h(a.user)+'</td><td class="note" style="display:table-cell">'+h(a.role)+'</td><td>'+(a.trx!=='—'?'<button class="link" data-a="open" data-v="'+a.trx+'">'+a.trx+'</button>':'—')+'</td><td><b>'+h(a.action)+'</b></td><td>'+h(a.detail)+'</td></tr>';}).join('')+
+  '</tbody></table></div></section>';
+}
+
+/* notifications */
+function vNotif(){
+  var L=S.notifs.slice().sort(function(a,b){if(a.read!==b.read)return a.read?1:-1;return NORD[a.type]-NORD[b.type]||tsKey(b.ts)-tsKey(a.ts);});
+  if(S.nf==='unread')L=L.filter(function(n){return !n.read;});
+  else if(S.nf!=='all')L=L.filter(function(n){return n.type===S.nf;});
+  var unread=S.notifs.filter(function(n){return !n.read;}).length;
+  var f=[['all','Tümü'],['unread','Okunmamış'],['acil','Acil'],['uyari','Uyarı'],['bilgi','Bilgi'],['tamam','Tamamlandı']];
+  return '<aside class="drawer" aria-label="Bildirimler"><div class="dh">'+ic('bell')+'<h3>Bildirimler</h3><button class="btn sm ghost" data-a="notif-all"'+(unread?'':' disabled')+'>Tümünü okundu işaretle</button><button class="btn sm ghost" data-a="notif-toggle" aria-label="Kapat">'+ic('x','s')+'</button></div>'+
+  '<div class="ntabs">'+f.map(function(x){return '<button class="fchip'+(S.nf===x[0]?' on':'')+'" data-a="nf" data-v="'+x[0]+'">'+(NT[x[0]]?'<span class="pdot" style="background:'+NT[x[0]].c+'"></span>':'')+x[1]+'</button>';}).join('')+'</div>'+
+  '<div class="db" id="ndb" data-keep>'+(L.length?L.map(function(n){var t=get(n.trx);return '<div class="notif'+(n.read?'':' unread')+'" style="--acc:'+NT[n.type].c+'"><span class="bar"></span><button class="bd" data-a="notif-open" data-v="'+n.id+'"><b>'+h(n.title)+'</b><p>'+h(n.body)+'</p><span class="ft"><span class="chip" style="--bgc:'+NT[n.type].c+'">'+NT[n.type].l+'</span>'+n.ts.split(' ')[1]+(t?', '+t.id:'')+'</span></button>'+(n.read?'':'<button class="btn sm ghost" style="align-self:flex-start" data-a="notif-read" data-v="'+n.id+'" title="Okundu işaretle" aria-label="Okundu işaretle">'+ic('check','s')+'</button>')+'</div>';}).join(''):'<div class="empty">Bu filtrede bildirim yok.</div>')+'</div></aside>';
+}
+
+/* AI */
+function score(t){var d=daysLeft(t.due);return PRIO[t.prio].w+Math.max(0,8-d)*6+(missing(t).length?8:0)+(unsigned(t).length?5:0);}
+function aOpen(id,label){return '<button class="link" data-a="open" data-v="'+id+'">'+(label||id)+'</button>';}
+var AI={
+  ozet:function(){var k=kpis();var open=S.trx.filter(function(t){return !isDone(t);}).sort(function(a,b){return score(b)-score(a);});
+    return '<b>Bugünün özeti (16.12.2026)</b><br>'+k.bekleyen+' açık işleminiz var: '+k.imza+' tanesi müşteri imzası, '+k.onayBek+' tanesi yetkili onayı bekliyor; '+k.sure+' işlemin son tarihi 2 gün içinde.<ul>'+open.slice(0,4).map(function(t){return '<li>'+aOpen(t.id,h(cust(t).name))+': '+h(nextAction(t).txt.toLocaleLowerCase('tr-TR'))+' ('+dueLbl(t).toLocaleLowerCase('tr-TR')+')</li>';}).join('')+'</ul>';},
+  eksik:function(){var out=[];S.trx.forEach(function(t){if(isDone(t))return;missing(t).forEach(function(d){out.push('<li>'+aOpen(t.id,h(cust(t).name))+': '+h(d.name)+(d.st==='talep'?' (talep edildi)':' (eksik)')+'</li>');});unsigned(t).forEach(function(d){out.push('<li>'+aOpen(t.id,h(cust(t).name))+': '+h(d.name)+' imzası, '+h(d.sig.toLocaleLowerCase('tr-TR'))+'</li>');});});
+    return out.length?'<b>Eksik belge ve imzalar</b><ul>'+out.join('')+'</ul>':'Açık işlemlerde eksik belge veya imza görünmüyor.';},
+  oncelik:function(){var open=S.trx.filter(function(t){return !isDone(t);}).sort(function(a,b){return score(b)-score(a);}).slice(0,3);
+    return '<b>Önerilen sıra</b><ul>'+open.map(function(t,i){var why=[];var d=daysLeft(t.due);if(d<=1)why.push(dueLbl(t).toLocaleLowerCase('tr-TR'));if(missing(t).length)why.push('eksik belge');if(unsigned(t).length)why.push('imza eksik');if(t.prio==='Acil'||t.prio==='Yüksek')why.push(t.prio.toLocaleLowerCase('tr-TR')+' öncelik');return '<li>'+(i+1)+'. '+aOpen(t.id,h(cust(t).name))+': '+h(nextAction(t).txt.toLocaleLowerCase('tr-TR'))+'. Neden: '+(why.join(', ')||'sırada bekliyor')+'.</li>';}).join('')+'</ul><span class="note">Bu bir öneridir; sıralamayı siz belirlersiniz.</span>';},
+  tarih:function(){var open=S.trx.filter(function(t){return !isDone(t);}).sort(function(a,b){return daysLeft(a.due)-daysLeft(b.due);});
+    return '<b>Yaklaşan son tarihler</b><ul>'+open.map(function(t){return '<li>'+t.due+': '+aOpen(t.id,h(cust(t).name))+', '+h(t.type)+' ('+dueLbl(t).toLocaleLowerCase('tr-TR')+')</li>';}).join('')+'</ul>';},
+  durum:function(){var t=S.sel&&get(S.sel);if(!t)return 'Durum özeti için önce listeden bir işlem seçin. Örneğin '+aOpen('TRX-24081','ABC Tekstil A.Ş. başvurusu')+'.';
+    var c=cust(t);return '<b>'+h(c.name)+', '+t.id+'</b><br>'+h(t.type)+', '+money(t.amount,t.cur)+'. Durum: '+h(t.status)+'.<ul><li>Belgeler: '+(t.docs.length-missing(t).length)+'/'+t.docs.length+' tamam'+(missing(t).length?' ('+missing(t).map(function(d){return h(d.name);}).join(', ')+' eksik)':'')+'</li><li>İmzalar: '+(sigs(t).length-unsigned(t).length)+'/'+sigs(t).length+' tamam</li><li>Onay: '+(t.approver?h(t.approver):'henüz atanmadı')+'</li><li>Sıradaki adım: '+h(nextAction(t).txt)+'</li></ul>';}
+};
+function aiReply(text){
+  var q=text.toLocaleLowerCase('tr-TR');
+  if(/onayla|reddet|imzala|onay ver|kullandır|para gönder|transfer|sil\b|iptal et/.test(q))return 'Bu tür kritik ve geri alınamaz işlemleri yapamam. Onay, ret ve imza kararları yetkili çalışan tarafından ilgili ekrandan verilir. İsterseniz işlemin durumunu özetleyip eksikleri listeleyebilirim.';
+  if(/eksik|belge/.test(q))return AI.eksik();
+  if(/öncelik|ne yapmal|sıra|önce/.test(q))return AI.oncelik();
+  if(/tarih|süre|son gün|vade|gecik/.test(q))return AI.tarih();
+  if(/durum|müşteri|abc|bu işlem/.test(q))return AI.durum();
+  if(/özet|bugün|görev/.test(q))return AI.ozet();
+  return 'Şunlarda yardımcı olabilirim: günlük görev özeti, eksik belgeler, öncelik önerisi, yaklaşan son tarihler ve seçili işlemin durum özeti.';
+}
+function ask(label,html){
+  S.chat.push({from:'me',html:h(label)});S.typing=true;render();
+  setTimeout(function(){S.typing=false;S.chat.push({from:'ai',html:html()});render();var c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight;},450);
+}
+function vAI(){
+  var q=[['ozet','Günlük görevlerimi özetle'],['eksik','Eksik belgeleri listele'],['oncelik','Öncelikli işlemleri öner'],['tarih','Yaklaşan son tarihler'],['durum','Seçili işlemin durumu']];
+  return '<aside class="drawer" aria-label="Asistan"><div class="dh">'+ic('spark')+'<h3>Çalışan asistanı</h3><button class="btn sm ghost" data-a="ai-toggle" aria-label="Kapat">'+ic('x','s')+'</button></div>'+
+  '<div class="db" id="chat"><div class="chat">'+S.chat.map(function(m){return '<div class="msg '+m.from+'">'+m.html+'</div>';}).join('')+(S.typing?'<div class="msg ai typing"><span></span><span></span><span></span></div>':'')+'</div></div>'+
+  '<div class="guard">'+ic('shield','s')+'<span>Asistan yalnızca bilgi ve öneri sunar. Onay, imza ve geri alınamaz işlemler yetkili çalışan tarafından yapılır.</span></div>'+
+  '<div class="qchips">'+q.map(function(x){return '<button class="qchip" data-a="ai-ask" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+  '<div class="ainput"><input id="ai-in" placeholder="Asistana sorun" aria-label="Asistana sorun"><button class="btn pri" data-a="ai-send" aria-label="Gönder">'+ic('send','s')+'</button></div></aside>';
+}
+
+/* modals */
+function vModal(){
+  var m=S.modal;if(!m)return '';var t=get(m.trx);var c=t&&cust(t);var body='',foot='',title='',wide=false;
+  if(m.type==='preview'){
+    var d=t.docs.filter(function(x){return x.id===m.doc;})[0];title=d.name;wide=true;
+    body='<div class="paper"><div class="wm">Örnek belge</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#46536D"><b style="color:#001391;font-size:14px">Garanti BBVA</b><span>'+t.id+', '+t.created+'</span></div><h4>'+h(d.name)+'</h4>'+
+      '<p style="margin:0 0 6px"><b>Müşteri:</b> '+h(c.name)+', VKN '+c.vkn+'</p>'+(t.amount!=null?'<p style="margin:0 0 6px"><b>Tutar:</b> '+money(t.amount,t.cur)+', vade '+t.term+'</p>':'')+
+      '<div class="ln" style="width:96%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:60%"></div>'+
+      (d.sig?(d.sig==='İmzalandı'?'<div class="stamp">'+ic('okc')+'<span>Dijital olarak imzalandı (simülasyon)<br><small>'+h(c.contact.split(',')[0])+', '+d.signedAt+'</small></span></div>':'<div class="stamp wait">'+ic('pen')+'<span>İmza alanı: '+h(d.sig)+'</span></div>'):'<div class="stamp">'+ic('okc')+'<span>Belge doğrulandı</span></div>')+
+      '</div><div class="note" style="margin-top:10px">'+ic('info','s')+'<span>Önizleme kurgusal içerik gösterir. Hukuki geçerliliği yoktur.</span></div>';
+    foot='<button class="btn" data-a="mclose">Kapat</button>';
+  }else if(m.type==='route'){
+    title='Yetkili onayına gönder';
+    body='<p style="margin-top:0">'+h(c.name)+', '+h(t.type)+', '+money(t.amount,t.cur)+'</p><p class="note" style="margin:-4px 0 12px">Onaylayıcı, işlem tutarı için yeterli yetki limitine sahip olmalıdır.</p>'+
+      APPROVERS.map(function(a){var ok=tryAmt(t)<=a.limit;return '<button class="opt'+(m.appr===a.name?' on':'')+'" data-a="m-appr" data-v="'+a.name+'"'+(ok?'':' disabled')+'><span class="av'+(a.name==='Selin Aydın'?' ap':'')+'">'+a.name.split(' ').map(function(x){return x[0];}).join('')+'</span><span class="tx"><b>'+a.name+'</b><span>'+a.title+', yetki limiti '+money(a.limit)+(ok?'':'. Limit yetersiz')+'</span></span>'+(m.appr===a.name?ic('check'):'')+'</button>';}).join('')+
+      '<label class="note" for="rn" style="margin:12px 0 6px">Onaylayıcıya not (isteğe bağlı)</label><textarea class="ta" id="rn" data-m="modal.note" placeholder="Örneğin teminat yapısı veya müşteri ziyareti notu">'+h(m.note||'')+'</textarea>';
+    foot='<button class="btn" data-a="mclose">Vazgeç</button><button class="btn pri" data-a="do-route"'+(m.appr?'':' disabled')+'>'+ic('route','s')+'Onaya gönder</button>';
+  }else if(m.type==='approve'){
+    title='İşlemi onayla';
+    body='<dl class="kv"><dt>Müşteri</dt><dd>'+h(c.name)+'</dd><dt>İşlem</dt><dd>'+t.id+', '+h(t.type)+'</dd><dt>Tutar</dt><dd>'+money(t.amount,t.cur)+'</dd><dt>Belgeler</dt><dd>'+t.docs.length+'/'+t.docs.length+' tamam</dd><dt>İmzalar</dt><dd>'+sigs(t).length+'/'+sigs(t).length+' imzalandı</dd><dt>Gönderen</dt><dd>Mert Kaya'+(t.note?', not: '+h(t.note):'')+'</dd></dl>'+
+      '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:10px"><input type="checkbox" data-a="m-chk"'+(m.chk?' checked':'')+'><span>Kredi koşullarını, belgeleri ve imzaları kontrol ettim. Bu kararı kendi yetkimle veriyorum.</span></label>';
+    foot='<button class="btn" data-a="mclose">Vazgeç</button><button class="btn ok" data-a="do-approve"'+(m.chk?'':' disabled')+'>'+ic('okc','s')+'Onayla</button>';
+  }else if(m.type==='reject'){
+    title='İşlemi reddet';
+    body='<p style="margin-top:0">'+h(c.name)+', '+t.id+'</p><label class="note" for="rj" style="margin-bottom:6px">Ret gerekçesi (zorunlu, denetim kaydına yazılır)</label><textarea class="ta" id="rj" data-m="modal.reason" data-live="1" placeholder="Örneğin teminat yetersiz">'+h(m.reason||'')+'</textarea>';
+    foot='<button class="btn" data-a="mclose">Vazgeç</button><button class="btn dan" data-a="do-reject"'+((m.reason||'').trim().length>=5?'':' disabled')+'>'+ic('xc','s')+'Reddet</button>';
+  }
+  return '<div class="ov" data-a="ov"><div class="mod'+(wide?' wide':'')+'" role="dialog" aria-modal="true" aria-label="'+h(title)+'"><div class="mh"><h3>'+h(title)+'</h3><button class="btn sm ghost" data-a="mclose" aria-label="Kapat">'+ic('x','s')+'</button></div><div class="mb">'+body+'</div><div class="mf">'+foot+'</div></div></div>';
+}
+
+/* ---------- render ---------- */
+var root=document.getElementById('root');
+function render(){
+  var ae=document.activeElement,fid=ae&&ae.id,ss=null,se=null;
+  try{if(fid&&ae.selectionStart!=null){ss=ae.selectionStart;se=ae.selectionEnd;}}catch(e){}
+  var keep={};document.querySelectorAll('[data-keep],#chat').forEach(function(el){if(el.id)keep[el.id]=el.scrollTop;});
+  var page={ws:vWS,sig:vSig,audit:vAudit}[S.page]();
+  root.innerHTML='<div class="app'+((S.notifOpen||S.aiOpen)?' dr':'')+'">'+vSide()+'<div class="main">'+vTop()+'<main class="content">'+page+'</main></div></div>'+
+    (S.notifOpen?vNotif():'')+(S.aiOpen?vAI():'')+vModal()+
+    '<div class="toasts" role="status" aria-live="polite">'+S.toasts.map(function(x){return '<div class="toast">'+ic('okc','s')+'<span>'+h(x.msg)+'</span></div>';}).join('')+'</div>';
+  Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(el)el.scrollTop=keep[id];});
+  if(fid){var el=document.getElementById(fid);if(el){el.focus();try{if(ss!=null)el.setSelectionRange(ss,se);}catch(e){}}}
+  S.bump={};
+}
+function bumpAll(){S.bump={bekleyen:1,imza:1,sure:1,tamam:1};}
+
+/* ---------- actions ---------- */
+function openTrx(id,tab){S.sel=id;S.page='ws';S.tab=tab||'ozet';if(id==='TRX-24081')S.demo.selected=true;
+  if(id==='TRX-24081'&&S.tab==='belge')S.demo.docs=true;if(id==='TRX-24081'&&S.tab==='gecmis')S.demo.audit=true;
+  setTimeout(function(){var d=document.getElementById('detail');if(d&&window.innerWidth<1000)d.scrollIntoView({behavior:'smooth',block:'start'});},30);}
+function sendSig(t,ids){
+  var list=sigs(t).filter(function(d){return d.sig==='İmza Bekleniyor'&&(!ids||!ids.length||ids.indexOf(d.id)>=0);});
+  if(!list.length)return;var ts=nowStrPeek();
+  list.forEach(function(d){d.sig='İmza Talebi Gönderildi';d.sentAt=ts;d.rem=0;});
+  log(t.id,'İmza talebi gönderildi',list.map(function(d){return d.name;}).join(', ')+'. Alıcı: '+cust(t).contact.split(',')[0]+'.');
+  S.sigSel[t.id]=[];recompute(t);
+  if(!sigs(t).some(function(d){return d.sig==='İmza Bekleniyor';}))resolveN('sig-'+t.id);
+  notify('bilgi','sent-'+t.id,t.id,'İmza talebi iletildi: '+cust(t).name,list.length+' belge için dijital imza bağlantısı gönderildi.');
+  if(t.id==='TRX-24081')S.demo.sigSent=true;
+  toast(list.length+' belge için imza talebi gönderildi');bumpAll();
+}
+var A={
+  nav:function(v){S.page=v;if(v==='audit'&&S.demo.approved)S.demo.audit=true;},
+  open:function(v){openTrx(v);S.notifOpen=S.notifOpen&&window.innerWidth>=1280;S.aiOpen=S.aiOpen&&window.innerWidth>=1280;},
+  'open-tab':function(v,el){openTrx(v,el.dataset.d);},
+  'close-detail':function(){S.sel=null;},
+  tab:function(v){S.tab=v;var t=get(S.sel);if(t&&t.id==='TRX-24081'){if(v==='belge')S.demo.docs=true;if(v==='gecmis')S.demo.audit=true;}},
+  kpi:function(v){S.kpi=S.kpi===v?null:v;S.page='ws';},
+  'clear-f':function(){S.kpi=null;S.q='';S.fStatus='all';S.fPrio='all';},
+  preview:function(v,el){S.modal={type:'preview',trx:v,doc:el.dataset.d};if(v==='TRX-24081')S.demo.docs=true;},
+  'req-doc':function(v,el){var t=get(v);var d=t.docs.filter(function(x){return x.id===el.dataset.d;})[0];d.st='talep';log(v,'Eksik belge talep edildi',d.name+', müşteriye bildirim gönderildi.');resolveN('doc-'+v+'-'+d.id);notify('bilgi','req-'+v,v,'Belge talebi iletildi: '+cust(t).name,d.name+' için müşteriye yükleme bağlantısı gönderildi.');toast('Belge talebi müşteriye gönderildi');},
+  'recv-doc':function(v,el){var t=get(v);var d=t.docs.filter(function(x){return x.id===el.dataset.d;})[0];d.st='mevcut';log(v,'Belge yüklendi',d.name+', müşteri tarafından yüklendi ve doğrulandı.',{name:'Müşteri (simülasyon)',role:'Müşteri'});resolveN('doc-'+v+'-'+d.id);recompute(t);notify('tamam','got-'+v+d.id,v,'Belge tamamlandı: '+cust(t).name,d.name+' alındı.');toast(d.name+' alındı');bumpAll();},
+  'sig-toggle':function(v,el){var a=S.sigSel[v]||(S.sigSel[v]=[]);var i=a.indexOf(el.dataset.d);if(i>=0)a.splice(i,1);else a.push(el.dataset.d);},
+  'send-sig':function(v){sendSig(get(v),S.sigSel[v]);},
+  'send-one':function(v,el){sendSig(get(v),[el.dataset.d]);},
+  'bulk-toggle':function(v){var i=S.bulk.indexOf(v);if(i>=0)S.bulk.splice(i,1);else S.bulk.push(v);},
+  'bulk-send':function(){var by={};S.bulk.forEach(function(k){var p=k.split(':');(by[p[0]]=by[p[0]]||[]).push(p[1]);});Object.keys(by).forEach(function(id){sendSig(get(id),by[id]);});S.bulk=[];},
+  remind:function(v,el){var t=get(v);var d=t.docs.filter(function(x){return x.id===el.dataset.d;})[0];d.rem=(d.rem||0)+1;log(v,'İmza hatırlatması gönderildi',d.name+', '+d.rem+'. hatırlatma.');resolveN('rem-'+v);toast('Hatırlatma gönderildi');},
+  'cust-sign':function(v){var t=get(v);var ts;var list=sigs(t).filter(function(d){return d.sig==='İmza Talebi Gönderildi';});
+    list.forEach(function(d){d.sig='İmzalandı';});ts=nowStr();list.forEach(function(d){d.signedAt=ts;});
+    S.audit.unshift({ts:ts,k:tsKey(ts)+S.seq/1000,user:'Müşteri (simülasyon)',role:'Müşteri',trx:v,action:'Belge imzalandı',detail:list.map(function(d){return d.name;}).join(', ')+', mobil şube üzerinden.'});
+    recompute(t);resolveN('sig-'+v);resolveN('rem-'+v);resolveN('sent-'+v);
+    notify('tamam','signed-'+v,v,'İmza tamamlandı: '+cust(t).name,list.length+' belge müşteri tarafından imzalandı.'+(t.status==='İmzalandı'?' İşlem onaya gönderilmeye hazır.':''));
+    if(v==='TRX-24081')S.demo.sigDone=true;toast('Müşteri imzası alındı');bumpAll();},
+  route:function(v){S.modal={type:'route',trx:v,appr:null,note:''};},
+  'm-appr':function(v){S.modal.appr=v;},
+  'do-route':function(){var m=S.modal,t=get(m.trx);t.status='Onay Bekleniyor';t.approver=m.appr;t.note=(m.note||'').trim();
+    log(t.id,'Onaya gönderildi','Onaylayıcı: '+m.appr+(t.note?'. Not: '+t.note:''));
+    notify('bilgi','apr-'+t.id,t.id,'Onay talebi: '+cust(t).name,m.appr+' onayına gönderildi. '+money(t.amount,t.cur)+'.');
+    if(t.id==='TRX-24081')S.demo.routed=true;S.modal=null;S.tab='imza';toast(m.appr+' onayına gönderildi');bumpAll();},
+  approve:function(v){if(S.role!=='ap')return;S.modal={type:'approve',trx:v,chk:false};},
+  'm-chk':function(){S.modal.chk=!S.modal.chk;},
+  'do-approve':function(){var t=get(S.modal.trx);if(S.role!=='ap'||!S.modal.chk)return;t.status='Onaylandı';
+    log(t.id,'Onaylandı','İnsan onayı verildi. Kontrol beyanı onaylandı, işlem operasyona iletildi.');resolveN('apr-'+t.id);
+    notify('tamam','done-'+t.id,t.id,'Onaylandı: '+cust(t).name,t.type+' '+me().name+' tarafından onaylandı.');
+    if(t.id==='TRX-24081')S.demo.approved=true;S.modal=null;S.sel=t.id;S.page='ws';toast('İşlem onaylandı');bumpAll();},
+  reject:function(v){if(S.role!=='ap')return;S.modal={type:'reject',trx:v,reason:''};},
+  'do-reject':function(){var t=get(S.modal.trx);var r=(S.modal.reason||'').trim();if(r.length<5)return;t.status='Reddedildi';t.reason=r;
+    log(t.id,'Reddedildi','Gerekçe: '+r);resolveN('apr-'+t.id);notify('uyari','rej-'+t.id,t.id,'Reddedildi: '+cust(t).name,'Gerekçe: '+r);
+    S.modal=null;toast('İşlem reddedildi');bumpAll();},
+  mclose:function(){S.modal=null;},
+  ov:function(v,el,e){if(e.target===el)S.modal=null;},
+  'notif-toggle':function(){S.notifOpen=!S.notifOpen;if(S.notifOpen)S.aiOpen=false;},
+  nf:function(v){S.nf=v;},
+  'notif-open':function(v){var n=S.notifs.filter(function(x){return x.id===v;})[0];n.read=true;if(n.key==='sig-TRX-24081')S.demo.notif=true;
+    var t=get(n.trx);if(t){var tab=/^sig|^rem|^sent|^signed|^apr/.test(n.key)?'imza':/^doc|^req|^got/.test(n.key)?'belge':'ozet';openTrx(t.id,tab);}if(window.innerWidth<1280)S.notifOpen=false;},
+  'notif-read':function(v){S.notifs.forEach(function(n){if(n.id===v){n.read=true;if(n.key==='sig-TRX-24081')S.demo.notif=true;}});},
+  'notif-all':function(){S.notifs.forEach(function(n){n.read=true;});},
+  'ai-toggle':function(){S.aiOpen=!S.aiOpen;if(S.aiOpen)S.notifOpen=false;},
+  'ai-ask':function(v,el){ask(el.textContent,AI[v]);return true;},
+  'ai-send':function(){var i=document.getElementById('ai-in');var v=(i.value||'').trim();if(!v)return true;ask(v,function(){return aiReply(v);});return true;},
+  'demo-toggle':function(){S.demoOpen=!S.demoOpen;},
+  'demo-reset':function(){init();toast('Demo başlangıç durumuna döndü');},
+  'g-open':function(){openTrx('TRX-24081');S.demoOpen=false;},
+  'g-docs':function(){openTrx('TRX-24081','belge');S.demoOpen=false;},
+  'g-notif':function(){S.notifOpen=true;S.aiOpen=false;S.nf='all';S.demoOpen=false;},
+  'g-sig':function(){if(S.role!=='py')S.role='py';openTrx('TRX-24081','imza');S.demoOpen=false;},
+  'g-role':function(){S.role='ap';openTrx('TRX-24081','imza');S.demoOpen=false;toast('Rol: Selin Aydın, Kredi Onay Yetkilisi');},
+  'g-audit':function(){openTrx('TRX-24081','gecmis');S.demoOpen=false;}
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  var fn=A[el.dataset.a];if(!fn)return;
+  if(el.dataset.a!=='ov')e.stopPropagation();
+  var skip=fn(el.dataset.v,el,e);if(!skip)render();
+  if(el.dataset.a==='ai-send'){var i=document.getElementById('ai-in');if(i){i.value='';i.focus();}}
+});
+document.addEventListener('click',function(e){
+  if(S.demoOpen&&!e.target.closest('.demo')&&!e.target.closest('[data-a="demo-toggle"]')){S.demoOpen=false;render();}
+});
+document.addEventListener('input',function(e){
+  var m=e.target.dataset&&e.target.dataset.m;if(!m)return;
+  if(m.indexOf('modal.')===0){S.modal[m.slice(6)]=e.target.value;}else S[m]=e.target.value;
+  if(m==='q'&&S.page!=='ws'){S.page='ws';}
+  if(e.target.dataset.live)render();
+});
+document.addEventListener('change',function(e){
+  var m=e.target.dataset&&e.target.dataset.m;if(!m||e.target.tagName!=='SELECT')return;
+  S[m]=e.target.value;
+  if(m==='role'){toast('Rol: '+me().name+', '+me().role);S.chat.push({from:'ai',html:'Görünüm '+h(me().name)+' ('+h(me().role)+') için güncellendi.'});}
+  render();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if(S.modal)S.modal=null;else if(S.demoOpen)S.demoOpen=false;else if(S.notifOpen)S.notifOpen=false;else if(S.aiOpen)S.aiOpen=false;else return;render();}
+  if(e.key==='Enter'&&e.target.id==='ai-in'){e.preventDefault();A['ai-send']();e.target.value='';}
+});
+
+init();render();
+})();
+</script>
+</body>
+</html>
